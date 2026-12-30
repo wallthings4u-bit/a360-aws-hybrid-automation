@@ -1,0 +1,12 @@
+{
+  "name": "a360-mock-web-apps",
+  "version": "1.0.0",
+  "description": "A360操作用の勤怠CSV出力＆給与システム登録モックサーバー",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
