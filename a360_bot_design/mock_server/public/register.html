@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>給与・人事システム - 月次確定登録</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; padding: 30px; }
+    .container { max-width: 960px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin-bottom: 20px; color: #1f2937; border-bottom: 2px solid #059669; padding-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #374151; }
+    input { width: 100%; box-sizing: border-box; padding: 7px 9px; font-size: 14px; border: 1px solid #d1d5db; border-radius: 4px; }
+    button { padding: 10px 24px; font-size: 15px; font-weight: bold; color: #fff; background: #059669; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #047857; }
+    .summary-bar { margin-top: 24px; font-weight: bold; color: #1f2937; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border: 1px solid #e5e7eb; padding: 8px; text-align: center; }
+    th { background: #f9fafb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>給与・人事システム - 月次勤怠確定登録</h1>
+    <form id="payroll-form">
+      <div class="grid">
+        <div><label for="reg-ym">対象年月</label><input id="reg-ym" type="text" placeholder="2027-01" required /></div>
+        <div><label for="reg-emp-id">社員ID</label><input id="reg-emp-id" type="text" placeholder="EMP001" required /></div>
+        <div><label for="reg-emp-name">氏名</label><input id="reg-emp-name" type="text" placeholder="佐藤花子" required /></div>
+        <div><label for="reg-work-days">出勤日数</label><input id="reg-work-days" type="number" step="1" required /></div>
+        <div><label for="reg-actual-hours">総実働時間(h)</label><input id="reg-actual-hours" type="number" step="0.01" required /></div>
+        <div><label for="reg-overtime-hours">通常残業(h)</label><input id="reg-overtime-hours" type="number" step="0.01" required /></div>
+        <div><label for="reg-night-hours">深夜労働(h)</label><input id="reg-night-hours" type="number" step="0.01" required /></div>
+        <div><label for="reg-paid-used">有給消化(日)</label><input id="reg-paid-used" type="number" step="0.5" required /></div>
+        <div><label for="reg-paid-rem">更新後有給残(日)</label><input id="reg-paid-rem" type="number" step="0.5" required /></div>
+      </div>
+      <button id="btn-register" type="submit">登録実行</button>
+    </form>
+
+    <div class="summary-bar">登録完了件数: <span id="reg-count">0</span> 件</div>
+    <table id="registered-table">
+      <thead>
+        <tr>
+          <th>受付番号</th><th>対象年月</th><th>社員ID</th><th>氏名</th>
+          <th>出勤日数</th><th>総実働</th><th>残業</th><th>深夜</th><th>有給消化</th><th>更新後残</th>
+        </tr>
+      </thead>
+      <tbody id="registered-tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById("payroll-form");
+    const tbody = document.getElementById("registered-tbody");
+    const countEl = document.getElementById("reg-count");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        year_month: document.getElementById("reg-ym").value,
+        emp_id: document.getElementById("reg-emp-id").value,
+        emp_name: document.getElementById("reg-emp-name").value,
+        work_days: Number(document.getElementById("reg-work-days").value),
+        actual_work_hours: Number(document.getElementById("reg-actual-hours").value),
+        overtime_hours: Number(document.getElementById("reg-overtime-hours").value),
+        night_work_hours: Number(document.getElementById("reg-night-hours").value),
+        paid_leave_used: Number(document.getElementById("reg-paid-used").value),
+        remaining_paid_leave: Number(document.getElementById("reg-paid-rem").value)
+      };
+
+      const res = await fetch("/api/register-payroll", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        const saved = await res.json();
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${saved.receipt_id}</td><td>${saved.year_month}</td><td>${saved.emp_id}</td><td>${saved.emp_name}</td>
+          <td>${saved.work_days}</td><td>${saved.actual_work_hours}</td><td>${saved.overtime_hours}</td>
+          <td>${saved.night_work_hours}</td><td>${saved.paid_leave_used}</td><td>${saved.remaining_paid_leave}</td>
+        `;
+        tbody.prepend(tr);
+        countEl.textContent = Number(countEl.textContent) + 1;
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>

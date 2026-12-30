@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>社内勤怠管理システム - 月次データ出力</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; padding: 40px; }
+    .card { max-width: 520px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin-bottom: 20px; color: #1f2937; border-bottom: 2px solid #2563eb; padding-bottom: 8px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #374151; }
+    select { width: 100%; padding: 8px 10px; font-size: 15px; border: 1px solid #d1d5db; border-radius: 4px; }
+    button { width: 100%; padding: 12px; font-size: 16px; font-weight: bold; color: #fff; background: #2563eb; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #export-status { margin-top: 16px; padding: 10px; border-radius: 4px; font-size: 14px; display: none; }
+    .success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>社内勤怠管理システム - 月次データ出力</h1>
+    <div class="form-group">
+      <label for="select-year">対象年</label>
+      <select id="select-year">
+        <option value="2026">2026</option>
+        <option value="2027" selected>2027</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="select-month">対象月</label>
+      <select id="select-month">
+        <option value="1" selected>1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+        <option value="6">6</option>
+        <option value="7">7</option>
+        <option value="8">8</option>
+        <option value="9">9</option>
+        <option value="10">10</option>
+        <option value="11">11</option>
+        <option value="12">12</option>
+      </select>
+    </div>
+    <button id="btn-export-csv" type="button">CSV出力</button>
+    <div id="export-status"></div>
+  </div>
+
+  <script>
+    document.getElementById("btn-export-csv").addEventListener("click", async () => {
+      const year = document.getElementById("select-year").value;
+      const month = document.getElementById("select-month").value;
+      const statusEl = document.getElementById("export-status");
+
+      const url = `/api/export-csv?year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}`;
+      const res = await fetch(url);
+
+      if (!res.ok) {
+        const err = await res.json();
+        statusEl.textContent = `エラー: ${err.error}`;
+        statusEl.className = "error";
+        statusEl.style.display = "block";
+        return;
+      }
+
+      const blob = await res.blob();
+      const paddedMonth = String(month).padStart(2, "0");
+      const fileName = `attendance_raw_${year}${paddedMonth}.csv`;
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      statusEl.textContent = `${year}年${month}月分の勤怠生データ（${fileName}）を出力しました`;
+      statusEl.className = "success";
+      statusEl.style.display = "block";
+    });
+  </script>
+</body>
+</html>
