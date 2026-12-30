@@ -7,7 +7,8 @@ data "archive_file" "presigned_url_gen" {
 
 data "archive_file" "data_processor" {
   type        = "zip"
-  source_file = "${path.module}/../src/data_processor/lambda_function.py"
+  source_dir  = "${path.module}/../src/data_processor"
+  excludes    = ["__pycache__"]
   output_path = "${path.module}/.build/data_processor.zip"
 }
 
