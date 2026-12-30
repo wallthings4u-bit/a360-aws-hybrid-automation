@@ -29,7 +29,7 @@ def get_fieldnames() -> tuple[list, list, list]:
         "year_month", "emp_id", "emp_name", "department", "hire_date", "work_days",
         "actual_work_hours", "overtime_hours", "night_work_hours", "holiday_work_hours",
         "overnight_count", "paid_leave_used", "prev_paid_leave", "remaining_paid_leave",
-        "other_leave_days",
+        "other_leave_days","approval_status", "approved_at",
     ]
     master_fields = ["emp_id", "emp_name", "department", "hire_date", "paid_leave_balance"]
     return daily_fields, summary_fields, master_fields

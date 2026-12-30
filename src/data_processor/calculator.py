@@ -47,6 +47,8 @@ def process_attendance(raw_csv_text: str, master_csv_text: str, target_ym: str):
             "prev_paid_leave": m["prev_paid_leave"],
             "remaining_paid_leave": m["prev_paid_leave"],
             "other_leave_days": 0.0,
+            "approval_status": "未承認",
+            "approved_at": "",
         }
         for emp_id, m in master_map.items()
     }
